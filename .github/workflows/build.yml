@@ -54,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        version: ['14.5', '15.1']
+        version: ['14.5', '15.2']
     defaults:
       run:
         shell: cpa.sh {0}
