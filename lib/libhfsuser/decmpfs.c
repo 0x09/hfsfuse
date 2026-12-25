@@ -285,7 +285,7 @@ static int decmpfs_read_rsrc(hfs_volume* vol, struct hfs_decmpfs_context* ctx, c
 	chunk_start = min(chunk_start,ctx->nchunks);
 	chunk_end = min(chunk_end,ctx->nchunks);
 
-	size_t decompressed_buf_len = min(ctx->header.logical_size,CHUNK_SIZE);
+	size_t decompressed_buf_len = min(ctx->header.logical_size,CHUNK_SIZE) + 6;
 
 	unsigned char* compressed_buf = NULL;
 
