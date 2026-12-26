@@ -83,8 +83,8 @@ bool hfs_decmpfs_parse_record(struct hfs_decmpfs_header* h, uint32_t length, uns
 }
 
 int hfs_decmpfs_decompress(uint8_t type, unsigned char* decompressed_buf, size_t decompressed_buf_len, unsigned char* compressed_buf, size_t compressed_buf_len, size_t* bytes_read, void* scratch_buffer) {
-	if((decmpfs_compression_zlib(type) && compressed_buf[0] == 0xFF) ||
-	   ((decmpfs_compression_lzfse(type) || decmpfs_compression_lzvn(type)) && compressed_buf[0] == 0x06)) {
+	if(((decmpfs_compression_zlib(type) || decmpfs_compression_lzfse(type)) && compressed_buf[0] == 0xFF) ||
+	   (decmpfs_compression_lzvn(type) && compressed_buf[0] == 0x06)) {
 		*bytes_read = compressed_buf_len-1;
 		memcpy(decompressed_buf,compressed_buf+1,*bytes_read);
 		return 0;
