@@ -169,7 +169,7 @@ struct hfs_decmpfs_context* hfs_decmpfs_create_context(hfs_volume* vol, hfs_cnid
 		}
 	}
 	else if(decmpfs_storage_inline(ctx->header.type)) {
-		ctx->buflen = ctx->header.logical_size;
+		ctx->buflen = ctx->header.logical_size + 4096;
 		if(!(ctx->buf = malloc(ctx->buflen))) {
 			err = -ENOMEM;
 			goto err;
