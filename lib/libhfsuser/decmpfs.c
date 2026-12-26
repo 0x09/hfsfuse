@@ -169,7 +169,11 @@ struct hfs_decmpfs_context* hfs_decmpfs_create_context(hfs_volume* vol, hfs_cnid
 		}
 	}
 	else if(decmpfs_storage_inline(ctx->header.type)) {
-		ctx->buflen = ctx->header.logical_size + 4096;
+		ctx->buflen = ctx->header.logical_size;
+
+		if(decmpfs_compression_lzvn(ctx->header.type))
+			ctx->buflen += 4096;
+
 		if(!(ctx->buf = malloc(ctx->buflen))) {
 			err = -ENOMEM;
 			goto err;
@@ -285,7 +289,10 @@ static int decmpfs_read_rsrc(hfs_volume* vol, struct hfs_decmpfs_context* ctx, c
 	chunk_start = min(chunk_start,ctx->nchunks);
 	chunk_end = min(chunk_end,ctx->nchunks);
 
-	size_t decompressed_buf_len = min(ctx->header.logical_size,CHUNK_SIZE) + 4096;
+	size_t decompressed_buf_len = min(ctx->header.logical_size,CHUNK_SIZE);
+
+	if(decmpfs_compression_lzvn(ctx->header.type))
+		decompressed_buf_len += 4096;
 
 	unsigned char* compressed_buf = NULL;
 
