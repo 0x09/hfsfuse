@@ -53,7 +53,18 @@ struct hfs_file* hfs_file_open(hfs_volume* vol, hfs_catalog_keyed_record_t* rec,
 	struct hfs_decmpfs_header h;
 	uint32_t inlinelength;
 	unsigned char* inlinedata;
-	if(fork == HFS_DATAFORK && !hfs_decmpfs_lookup(vol,&rec->file,&h,&inlinelength,&inlinedata)) {
+	int decmpfs_ret;
+	if(fork == HFS_DATAFORK) {
+		decmpfs_ret = hfs_decmpfs_lookup(vol,&rec->file,&h,&inlinelength,&inlinedata);
+		if(decmpfs_ret == -EIO) {
+			pthread_mutex_destroy(&f->read_mutex);
+			free(f);
+			err = decmpfs_ret;
+			goto error;
+		}
+	}
+
+	if(fork == HFS_DATAFORK && !decmpfs_ret) {
 		f->logical_size = h.logical_size;
 		f->decmpfs = hfs_decmpfs_create_context(vol,rec->file.cnid,inlinelength,inlinedata,&err);
 		free(inlinedata);
