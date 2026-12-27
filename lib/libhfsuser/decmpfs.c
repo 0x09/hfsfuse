@@ -266,10 +266,11 @@ err:
 void hfs_decmpfs_destroy_context(struct hfs_decmpfs_context* ctx) {
 	if(!ctx)
 		return;
-	if(!decmpfs_storage_inline(ctx->header.type))
+	if(!decmpfs_storage_inline(ctx->header.type)) {
 		pthread_rwlock_destroy(&ctx->current_chunk_lock);
-	free(ctx->extents);
-	free(ctx->chunk_map);
+		free(ctx->extents);
+		free(ctx->chunk_map);
+	}
 	free(ctx->buf);
 	free(ctx);
 }
