@@ -56,7 +56,7 @@ struct hfs_file* hfs_file_open(hfs_volume* vol, hfs_catalog_keyed_record_t* rec,
 	int decmpfs_ret;
 	if(fork == HFS_DATAFORK) {
 		decmpfs_ret = hfs_decmpfs_lookup(vol,&rec->file,&h,&inlinelength,&inlinedata);
-		if(decmpfs_ret == -EIO) {
+		if(decmpfs_ret < 0) {
 			pthread_mutex_destroy(&f->read_mutex);
 			free(f);
 			err = decmpfs_ret;
