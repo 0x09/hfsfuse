@@ -155,7 +155,7 @@ struct hfs_decmpfs_context* hfs_decmpfs_create_context(hfs_volume* vol, hfs_cnid
 	ctx->extents = NULL;
 	ctx->nextents = 0;
 
-	if(pthread_rwlock_init(&ctx->current_chunk_lock,NULL)) {
+	if(!decmpfs_storage_inline(ctx->header.type) && pthread_rwlock_init(&ctx->current_chunk_lock,NULL)) {
 		err = -errno;
 		free(ctx);
 		ctx = NULL;
@@ -266,7 +266,8 @@ err:
 void hfs_decmpfs_destroy_context(struct hfs_decmpfs_context* ctx) {
 	if(!ctx)
 		return;
-	pthread_rwlock_destroy(&ctx->current_chunk_lock);
+	if(!decmpfs_storage_inline(ctx->header.type))
+		pthread_rwlock_destroy(&ctx->current_chunk_lock);
 	free(ctx->extents);
 	free(ctx->chunk_map);
 	free(ctx->buf);
