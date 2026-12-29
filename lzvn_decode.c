@@ -134,12 +134,12 @@ size_t lzvn_decode(void * decompressedData, size_t decompressedSize, void * comp
 		9, 10, 10, 10,   10, 10, 10, 10,   10, 10, 10, 10,   10, 10, 10, 10
 	};
 
-	decompressedSize -= 8;															// sub	$0x8,%rsi
-
 	if (decompressedSize < 8)														// jb	Llzvn_exit
 	{
 		return 0;
 	}
+
+	decompressedSize -= 8;															// sub	$0x8,%rsi
 
 	compressedSize = (compBuffer + compressedSize - 8);								// lea	-0x8(%rdx,%rcx,1),%rcx
 
@@ -527,7 +527,7 @@ size_t lzvn_decode(void * decompressedData, size_t decompressedSize, void * comp
 					compBufferPointer >>= 8;										// shr	$0x8,%r8
 					caseTableIndex--;												// sub	$0x1,%r9
 						
-				} while (caseTableIndex != 1);										// jne	Llzvn_l6
+				} while (caseTableIndex != 0);										// jne	Llzvn_l6
 
 			case LZVN_7: /**********************************************************/
 
@@ -536,7 +536,7 @@ size_t lzvn_decode(void * decompressedData, size_t decompressedSize, void * comp
 				compBufferPointer = length;											// mov	%rax,%r8
 				compBufferPointer -= negativeOffset;								// sub	%r12,%r8
 
-				if (compBufferPointer < negativeOffset)								// jb	Llzvn_exit
+				if (length < negativeOffset)									// jb	Llzvn_exit
 				{
 					return 0;
 				}
